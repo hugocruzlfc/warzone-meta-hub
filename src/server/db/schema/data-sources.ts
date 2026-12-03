@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -20,7 +21,7 @@ export const dataSources = pgTable(
     websiteUrl: text("website_url"),
     attributionText: text("attribution_text"),
     termsUrl: text("terms_url"),
-    isActive: integer("is_active").notNull().default(1),
+    isActive: boolean("is_active").notNull().default(true),
     metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
