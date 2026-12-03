@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   jsonb,
   pgTable,
@@ -22,7 +23,7 @@ export const weapons = pgTable(
     gameVersion: varchar("game_version", { length: 80 }),
     description: text("description"),
     imageUrl: text("image_url"),
-    isActive: varchar("is_active", { length: 5 }).notNull().default("true"),
+    isActive: boolean("is_active").notNull().default(true),
     metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
