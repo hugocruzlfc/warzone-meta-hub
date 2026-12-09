@@ -2,10 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getWeapons } from "@/server/services/get-weapons";
 import { weaponListQuerySchema } from "@/server/validators/weapons";
 
-export const runtime = "nodejs";
-
 export async function GET(request: NextRequest) {
-  const searchParams = Object.fromEntries(request.nextUrl.searchParams.entries());
+  const searchParams = Object.fromEntries(
+    request.nextUrl.searchParams.entries(),
+  );
   const parsedQuery = weaponListQuerySchema.safeParse(searchParams);
 
   if (!parsedQuery.success) {
