@@ -16,7 +16,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node scripts/seed.mjs",
-    "db:seed:weapons": "node scripts/seed-weapons.mjs"
+    "db:seed:weapons": "node scripts/seed-weapons.mjs",
+    "db:seed:attachments": "node scripts/seed-attachments.mjs"
   },
   "dependencies": {
     "@t3-oss/env-nextjs": "^0.13.11",
