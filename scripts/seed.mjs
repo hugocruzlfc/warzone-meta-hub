@@ -31,6 +31,14 @@ const sources = [
     metadata: { contentTypes: ["patch_notes", "balance_updates"] },
   },
   {
+    name: "CODMunity",
+    slug: "codmunity",
+    websiteUrl: "https://codmunity.gg/Database/Attachments",
+    attributionText: "Community-reported weapon attachments, compatibility data and stat changes. Not verified by Activision.",
+    termsUrl: null,
+    metadata: { contentTypes: ["attachments", "weapon_compatibility", "community_stats"], verification: "community_unverified" },
+  },
+  {
     name: "Warzone Meta Editorial",
     slug: "warzone-meta-editorial",
     websiteUrl: null,
