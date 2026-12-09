@@ -53,6 +53,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm db:generate` | Generate Drizzle migrations |
 | `pnpm db:migrate` | Apply Drizzle migrations |
 | `pnpm db:studio` | Open Drizzle Studio |
+| `pnpm db:seed` | Seed reference data sources |
 
 ## Project structure
 
