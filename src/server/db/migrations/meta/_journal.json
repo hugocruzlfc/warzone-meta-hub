@@ -8,6 +8,13 @@
       "when": 1796808616283,
       "tag": "0000_charming_preak",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796812333541,
+      "tag": "0001_crazy_butterfly",
+      "breakpoints": true
     }
   ]
 }
