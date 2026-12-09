@@ -30,13 +30,13 @@ The runtime client uses the repository's existing `DB_*` environment configurati
 
 ## Seed reference data
 
-Seed the official Activision source and the project's editorial catalog source. The script is idempotent and can be safely rerun:
+Seed the official Activision source, CODMunity as a community source, and the project's editorial catalog source. Community data is explicitly attributed and must not be presented as Activision-verified. The script is idempotent and can be safely rerun:
 
 ```bash
 pnpm db:seed
 ```
 
-It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It only registers the sources; it does not create weapons or statistics.
+It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It only registers the sources; it does not create weapons, statistics, attachments, or loadouts.
 
 Seed the Modern Warfare 4 weapon catalog available in Warzone Season 1:
 
@@ -61,3 +61,12 @@ pnpm db:migrate
 ```
 
 Do not edit or reapply the already-applied initial migration. Review generated SQL before applying it to a shared or production database.
+
+
+Seed the initial M4 attachment compatibility sample from CODMunity's community-reported Warzone loadout:
+
+```bash
+pnpm db:seed:attachments
+```
+
+Run `pnpm db:seed` and `pnpm db:seed:weapons` first. The initial attachment seed adds five standard M4 attachments and their compatibility records. It stores empty `effects` objects until numeric effects are separately validated; empty effects do not mean zero impact. The Apex attachment is excluded because it is not a standard attachment slot in the current schema.
