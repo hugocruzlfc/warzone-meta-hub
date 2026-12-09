@@ -40,9 +40,24 @@ export const weaponAttachments = pgTable(
     attachmentId: uuid("attachment_id")
       .notNull()
       .references(() => attachments.id, { onDelete: "cascade" }),
+    gameVersion: varchar("game_version", { length: 80 }),
+    effects: jsonb("effects")
+      .$type<Record<
+        string,
+        {
+          value: number;
+          unit: string;
+          operation: "add" | "multiply" | "set";
+          note?: string;
+        }
+      >>()
+      .notNull()
+      .default({}),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
   },
   (table) => [
     uniqueIndex("weapon_attachments_pk").on(table.weaponId, table.attachmentId),
     index("weapon_attachments_attachment_idx").on(table.attachmentId),
+    index("weapon_attachments_game_version_idx").on(table.gameVersion),
   ],
 );
