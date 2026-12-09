@@ -22,6 +22,7 @@ The runtime client uses the repository's existing `DB_*` environment configurati
 - Every provider-owned record references `data_sources`.
 - Provider-specific metrics are stored as JSONB, validated and normalized by the application before persistence.
 - Attachment effects belong to the weapon-attachment compatibility record because an effect may vary by weapon and game version.
+- Modern Warfare 4 attachment slots follow Activision's weapon sheets (`trigger_action`, `cylinder` and `fire_mods` included). Legacy/general-purpose enum values are retained for compatibility but should not be seeded as MW4 slots unless the game data supports them.
 - An empty attachment `effects` object means no verified numeric effects are currently available; it must not be interpreted as zero impact.
 - `raw_payload` is optional and should only be retained when useful and permitted by the provider's terms.
 - Decimal rates are stored as PostgreSQL numeric values. Drizzle returns numeric columns as strings by default to avoid floating-point precision loss.
