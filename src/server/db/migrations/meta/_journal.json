@@ -15,6 +15,13 @@
       "when": 1796812333541,
       "tag": "0001_crazy_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796813556106,
+      "tag": "0002_freezing_norman_osborn",
+      "breakpoints": true
     }
   ]
 }
