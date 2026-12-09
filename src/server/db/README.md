@@ -1,6 +1,6 @@
 # Database schema
 
-Warzone Meta uses PostgreSQL through Drizzle ORM. The schema is split by domain under `schema/` and re-exported from `schema/index.ts`.
+Warzone Meta uses Supabase PostgreSQL through Drizzle ORM. The schema is split by domain under `schema/` and re-exported from `schema/index.ts`.
 
 ## Domains
 
@@ -10,6 +10,15 @@ Warzone Meta uses PostgreSQL through Drizzle ORM. The schema is split by domain 
 - **Meta:** source-specific snapshots and ranked weapon entries.
 - **Patches:** game updates and weapon balance changes.
 - **Data sources:** provider metadata and synchronization runs.
+
+## Connection configuration
+
+- `DATABASE_URL`: application runtime connection. For Vercel/serverless, use Supabase's Transaction pooler URL (port `6543`).
+- `DATABASE_DIRECT_URL`: optional migration connection. Prefer Supabase's Direct connection or Session pooler URL (port `5432`).
+
+The runtime client uses a one-connection application pool, disables prepared statements, and requires SSL. This is compatible with Supabase's shared Transaction pooler.
+
+Drizzle Kit loads `.env.local` and `.env` through Next's environment loader. It prefers `DATABASE_DIRECT_URL` for migrations and falls back to `DATABASE_URL`.
 
 ## Data principles
 
@@ -23,11 +32,16 @@ Warzone Meta uses PostgreSQL through Drizzle ORM. The schema is split by domain 
 
 ## Migrations
 
-Set `DATABASE_URL` in the environment before running migrations:
+Generate migrations from the schema:
 
 ```bash
 pnpm db:generate
+```
+
+Apply them to the configured Supabase database:
+
+```bash
 pnpm db:migrate
 ```
 
-Schema generation does not require a live database connection. Applying migrations requires a reachable PostgreSQL database.
+Review generated SQL before applying it to a shared or production database.
