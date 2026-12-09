@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export const weaponSlugSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(140)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
 const attachmentEffectSchema = z.object({
   value: z.number().finite(),
   unit: z.enum([
