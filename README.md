@@ -26,11 +26,10 @@ pnpm install
 
 ### Configure environment
 
-Copy `.env.example` to `.env.local` and provide the server-side Supabase PostgreSQL connection string:
+Copy `.env.example` to `.env.local` and configure the Supabase PostgreSQL connections:
 
-```env
-DATABASE_URL=
-```
+- `DATABASE_URL`: Transaction pooler URL (port `6543`) for the Next.js runtime.
+- `DATABASE_DIRECT_URL`: optional Direct or Session pooler URL (port `5432`) for Drizzle migrations.
 
 The database is not required to run the initial landing page. It will be needed when database-backed features are introduced.
 
