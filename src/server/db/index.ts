@@ -2,18 +2,16 @@ import "server-only";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
-import * as schema from "./schema";
 import { env } from "@/lib/env/server";
+import * as schema from "./schema";
 
-const connectionString = env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error("DATABASE_URL is required to connect to the database.");
-}
-
-const client = postgres(connectionString, {
+// Supabase Transaction pooler requires prepared statements to be disabled.
+// A small application-side pool prevents each serverless instance from
+// opening the Postgres.js default number of connections.
+const client = postgres(env.DATABASE_URL, {
+  max: 1,
   prepare: false,
-  max: 10,
+  ssl: "require",
 });
 
 export const db = drizzle(client, { schema });
