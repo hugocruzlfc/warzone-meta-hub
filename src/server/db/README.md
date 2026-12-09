@@ -30,6 +30,16 @@ Drizzle Kit loads `.env.local` and `.env` through Next's environment loader. It 
 - Decimal rates are stored as PostgreSQL numeric values. Drizzle returns numeric columns as strings by default to avoid floating-point precision loss.
 - Personal favorites are intentionally not stored in PostgreSQL yet; the first implementation uses browser storage.
 
+## Seed reference data
+
+Seed the official Activision source and the project's editorial catalog source. The script is idempotent and can be safely rerun:
+
+```bash
+pnpm db:seed
+```
+
+It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It does not create weapons or statistics; those must be curated and sourced before ingestion.
+
 ## Migrations
 
 Generate migrations from the schema:
