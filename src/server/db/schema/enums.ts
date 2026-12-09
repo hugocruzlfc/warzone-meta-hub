@@ -24,8 +24,11 @@ export const attachmentSlotEnum = pgEnum("attachment_slot", [
   "ammunition",
   "bolt",
   "trigger",
+  "trigger_action",
   "comb",
   "guard",
+  "cylinder",
+  "fire_mods",
   "conversion_kit",
   "perk",
 ]);
