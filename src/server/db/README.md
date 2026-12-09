@@ -5,7 +5,7 @@ Warzone Meta uses Supabase PostgreSQL through Drizzle ORM. The schema is split b
 ## Domains
 
 - **Weapons:** canonical weapon catalog, provider identifiers and historical stat snapshots.
-- **Attachments:** attachment catalog and weapon compatibility.
+- **Attachments:** attachment catalog, weapon compatibility and weapon-specific effects.
 - **Loadouts:** curated builds and their attachment slots.
 - **Meta:** source-specific snapshots and ranked weapon entries.
 - **Patches:** game updates and weapon balance changes.
@@ -13,12 +13,7 @@ Warzone Meta uses Supabase PostgreSQL through Drizzle ORM. The schema is split b
 
 ## Connection configuration
 
-- `DATABASE_URL`: application runtime connection. For Vercel/serverless, use Supabase's Transaction pooler URL (port `6543`).
-- `DATABASE_DIRECT_URL`: optional migration connection. Prefer Supabase's Direct connection or Session pooler URL (port `5432`).
-
-The runtime client uses a one-connection application pool, disables prepared statements, and requires SSL. This is compatible with Supabase's shared Transaction pooler.
-
-Drizzle Kit loads `.env.local` and `.env` through Next's environment loader. It prefers `DATABASE_DIRECT_URL` for migrations and falls back to `DATABASE_URL`.
+The runtime client uses the repository's existing `DB_*` environment configuration. Do not replace it with a separate connection-variable convention.
 
 ## Data principles
 
@@ -26,6 +21,8 @@ Drizzle Kit loads `.env.local` and `.env` through Next's environment loader. It 
 - Statistics and meta rankings are historical snapshots; ingestion should append observations instead of overwriting history.
 - Every provider-owned record references `data_sources`.
 - Provider-specific metrics are stored as JSONB, validated and normalized by the application before persistence.
+- Attachment effects belong to the weapon-attachment compatibility record because an effect may vary by weapon and game version.
+- An empty attachment `effects` object means no verified numeric effects are currently available; it must not be interpreted as zero impact.
 - `raw_payload` is optional and should only be retained when useful and permitted by the provider's terms.
 - Decimal rates are stored as PostgreSQL numeric values. Drizzle returns numeric columns as strings by default to avoid floating-point precision loss.
 - Personal favorites are intentionally not stored in PostgreSQL yet; the first implementation uses browser storage.
@@ -40,26 +37,26 @@ pnpm db:seed
 
 It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It only registers the sources; it does not create weapons or statistics.
 
-Seed the verified Modern Warfare 4 weapon catalog available in Warzone Season 1 (37 entries, including Season 1 additions):
+Seed the Modern Warfare 4 weapon catalog available in Warzone Season 1:
 
 ```bash
 pnpm db:seed:weapons
 ```
 
-Run `pnpm db:seed` first. The weapon seed is idempotent, records official Activision source URLs in each weapon's metadata, and does not create weapon statistics, attachments, or loadouts. Its catalog scope is the Modern Warfare 4 arsenal; legacy weapons are not included yet.
+Run `pnpm db:seed` first. The weapon seed is idempotent, records source URLs in each weapon's metadata, and does not create weapon statistics, attachments, or loadouts.
 
 ## Migrations
 
-Generate migrations from the schema:
+After changing the Drizzle schema, generate and review a migration:
 
 ```bash
 pnpm db:generate
 ```
 
-Apply them to the configured Supabase database:
+Apply the reviewed migration to the configured Supabase database:
 
 ```bash
 pnpm db:migrate
 ```
 
-Review generated SQL before applying it to a shared or production database.
+Do not edit or reapply the already-applied initial migration. Review generated SQL before applying it to a shared or production database.
