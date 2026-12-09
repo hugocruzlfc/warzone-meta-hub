@@ -53,7 +53,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm db:generate` | Generate Drizzle migrations |
 | `pnpm db:migrate` | Apply Drizzle migrations |
 | `pnpm db:studio` | Open Drizzle Studio |
-| `pnpm db:seed` | Seed reference data sources |\n| `pnpm db:seed:weapons` | Seed the verified Modern Warfare 4 Warzone weapon catalog |
+| `pnpm db:seed` | Seed reference data sources |
+| `pnpm db:seed:weapons` | Seed the verified Modern Warfare 4 Warzone weapon catalog |
 
 ## Project structure
 
