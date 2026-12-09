@@ -38,7 +38,7 @@ Seed the official Activision source and the project's editorial catalog source. 
 pnpm db:seed
 ```
 
-It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It does not create weapons or statistics; those must be curated and sourced before ingestion.
+It reads the existing `DB_*` environment configuration from `.env.local` or `.env`. It only registers the sources; it does not create weapons or statistics.\n\nSeed the verified Modern Warfare 4 weapon catalog available in Warzone Season 1 (37 entries, including Season 1 additions):\n\n```bash\npnpm db:seed:weapons\n```\n\nRun `pnpm db:seed` first. The weapon seed is idempotent, records official Activision source URLs in each weapon's metadata, and does not create weapon statistics, attachments, or loadouts. Its catalog scope is the Modern Warfare 4 arsenal; legacy weapons are not included yet.
 
 ## Migrations
 
