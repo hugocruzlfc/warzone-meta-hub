@@ -85,7 +85,7 @@ try {
   const seededSources = await sql`
     select id, name, slug, website_url, is_active
     from data_sources
-    where slug in ('activision-warzone', 'warzone-meta-editorial')
+    where slug in ('activision-warzone', 'codmunity', 'warzone-meta-editorial')
     order by slug
   `;
 
