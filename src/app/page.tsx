@@ -1,4 +1,5 @@
 import { Activity, Crosshair, Database, Swords } from "lucide-react";
+import Link from "next/link";
 
 const areas = [
   {
@@ -31,12 +32,12 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-6 py-8 sm:px-10 lg:px-12">
       <header className="flex items-center justify-between border-b border-border pb-6">
-        <a href="/" className="flex items-center gap-3 font-semibold tracking-tight">
+        <Link href="/" className="flex items-center gap-3 font-semibold tracking-tight">
           <span className="grid size-9 place-items-center rounded-lg bg-primary text-sm font-black text-primary-foreground">
             WM
           </span>
           <span>WARZONE <span className="text-primary">META</span></span>
-        </a>
+        </Link>
         <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
           Community project
         </span>

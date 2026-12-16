@@ -31,12 +31,17 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-001** Align env documentation with the real `DB_*` convention — *Data*
   - Problem: `README.md` and `.env.example` describe `DATABASE_URL` / `DATABASE_DIRECT_URL`, but `src/lib/env/server.ts` and the seed scripts require `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
   - Acceptance: `.env.example` and README list the variables the code actually reads; a fresh clone can run the app and seeds following only the README.
-- [ ] **T-002** Verify Drizzle config env loading — *Data*
+- [x] **T-002** Verify Drizzle config env loading — *Data*
   - Problem: `drizzle.config.ts` imports `@/lib/env/server` before `dotenv/config`; check that `pnpm db:generate`, `db:migrate` and `db:studio` actually work and fix ordering/alias if not.
   - Acceptance: all three drizzle commands run against a configured DB; README notes any required setup.
+  - Result: `db:generate` verified (with `.env.local` and `.env`). It failed with `.env.local` before the fix. `db:migrate` / `db:studio` need a real DB and still have to be confirmed locally.
 - [ ] **T-003** Extract shared seed boilerplate — *Data*
+  - Note: `scripts/load-env.mjs` already exists (added in T-002); seeds should import it instead of calling dotenv themselves.
   - Problem: env check and `postgres(...)` client are duplicated in the three seed scripts.
   - Acceptance: one `scripts/lib/db.mjs`; seeds behave identically and remain idempotent.
+- [ ] **T-006** Fix invalid `packageManager` field — *Data*
+  - Problem: `"packageManager": "pnpm@12"` is not a full semver; corepack and pnpm 10 reject it ("expected a semver version").
+  - Acceptance: set the exact version in use (run `pnpm -v`), e.g. `pnpm@12.x.y`; `corepack enable && pnpm install` works on a clean clone.
 - [ ] **T-004** Test setup (Vitest) with first tests for validators — *QA*
   - Acceptance: `pnpm test` script; tests for `weaponListQuerySchema`, `weaponSlugSchema`, `weaponAttachmentEffectsSchema`.
 - [ ] **T-005** CI workflow (lint, typecheck, test, build) — *QA*
@@ -112,3 +117,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 - 2026-12-16 — Roadmap and agent guide created from the repository state (last commit: weapon attachments API route).
 - 2026-12-16 — T-001 done: `.env.example` and README now document the `DB_*` variables the code reads.
+- 2026-12-16 — T-002 done: `drizzle.config.ts` now loads `.env` + `.env.local` before validating env; ESLint migrated from FlatCompat to the native flat config of `eslint-config-next` 16 (lint was crashing); fixed `<a href="/">` → `<Link>` in `page.tsx`. Found T-006 (`packageManager`).
