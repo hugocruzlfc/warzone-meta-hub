@@ -64,6 +64,8 @@ src/server/providers ──▶ validated + normalized ──▶ repositories   (
 - External payloads are validated with Zod and mapped to application-owned types before reaching services or UI.
 - Feature modules (`src/features/<name>`) own their UI, client API functions, query keys/hooks and types. Cross-feature primitives go in `src/components` or `src/lib`.
 - Planned feature modules: `meta`, `weapons`, `loadouts`, `comparison`, `patches`, `favorites`.
+- Feature module layout: `schemas.ts` → `api.ts` → `queries.ts` → `hooks.ts` (+ `components/`). Reference: `src/features/weapons`. Response types come from Zod schemas on the client, never from `src/server`.
+- Constants needed by both client and server (e.g. weapon categories in `src/lib/weapons.ts`) live in `src/lib` and are imported by the DB enums, so there is one source of truth.
 
 ## 4. Code conventions (follow existing patterns)
 

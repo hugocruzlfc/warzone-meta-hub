@@ -7,8 +7,8 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-011** `features/weapons`: client API functions, query keys, hooks (Frontend)
-2. **T-012** `/weapons` page: list, search, category filter, pagination (Frontend)
+1. **T-012** `/weapons` page: list, search, category filter, pagination (Frontend)
+2. **T-013** `/weapons/[slug]` page: details and attachments grouped by slot (Frontend)
 3. **T-003** Extract shared seed boilerplate, reusing `scripts/load-env.mjs` (Data)
 
 > Update this list at the end of every task.
@@ -53,8 +53,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-010** `GET /api/weapons/[slug]` — *API*
   - Acceptance: returns weapon with source metadata; `400` invalid slug, `404` not found; follows the error contract in `AGENTS.md`.
   - Result: response is `{ weapon, source, verification: { verifiedAt, sourceUrls } }`. Attachments stay in `/attachments`. `weaponSlugSchema` moved to `validators/weapons.ts`. Tested end-to-end against a local Postgres (200, 400, 404, 500).
-- [ ] **T-011** `features/weapons`: client API functions, query keys, hooks — *Frontend*
+- [x] **T-011** `features/weapons`: client API functions, query keys, hooks — *Frontend*
   - Acceptance: typed fetchers for list, detail and attachments; hooks use `makeQueryClient` defaults.
+  - Result: `src/lib/api/client.ts` (`apiGet`, `ApiError`, `shouldRetryQuery`), `src/features/weapons/{schemas,api,queries,hooks}.ts`. Weapon categories moved to `src/lib/weapons.ts` (DB enum imports them; no migration). Global query retry now skips 4xx. Verified against a real API + seeded local DB (15 checks).
 - [ ] **T-012** `/weapons` page: list, search, category filter, pagination — *Frontend*
   - Acceptance: filters reflected in URL search params; loading, empty and error states; keyboard accessible.
 - [ ] **T-013** `/weapons/[slug]` page: details and attachments grouped by slot — *Frontend*
@@ -122,3 +123,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-16 — T-002 done: `drizzle.config.ts` now loads `.env` + `.env.local` before validating env; ESLint migrated from FlatCompat to the native flat config of `eslint-config-next` 16 (lint was crashing); fixed `<a href="/">` → `<Link>` in `page.tsx`. Found T-006 (`packageManager`).
 - 2026-12-16 — T-006 done: `packageManager` pinned to `pnpm@9.15.9`; README requirement corrected. "Next up" list refreshed (it was stale after T-001/T-002).
 - 2026-12-16 — T-010 done: `GET /api/weapons/[slug]` (validator, repository `getWeaponBySlug`, service `getWeaponDetail`, route). Also verified `db:migrate` and the three seeds on a local Postgres 16 with SSL.
+- 2026-12-16 — T-011 done: client layer for weapons (Zod response schemas, `apiGet` client, query keys, `useWeapons` / `useWeapon` / `useWeaponAttachments`).
