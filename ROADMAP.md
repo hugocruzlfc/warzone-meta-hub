@@ -7,9 +7,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-001** Align env documentation with the real `DB_*` convention (Data)
-2. **T-002** Verify Drizzle config loads env correctly (Data)
-3. **T-010** `GET /api/weapons/[slug]` (API)
+1. **T-010** `GET /api/weapons/[slug]` (API)
+2. **T-011** `features/weapons`: client API functions, query keys, hooks (Frontend)
+3. **T-003** Extract shared seed boilerplate, reusing `scripts/load-env.mjs` (Data)
 
 > Update this list at the end of every task.
 
@@ -39,9 +39,10 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
   - Note: `scripts/load-env.mjs` already exists (added in T-002); seeds should import it instead of calling dotenv themselves.
   - Problem: env check and `postgres(...)` client are duplicated in the three seed scripts.
   - Acceptance: one `scripts/lib/db.mjs`; seeds behave identically and remain idempotent.
-- [ ] **T-006** Fix invalid `packageManager` field — *Data*
+- [x] **T-006** Fix invalid `packageManager` field — *Data*
   - Problem: `"packageManager": "pnpm@12"` is not a full semver; corepack and pnpm 10 reject it ("expected a semver version").
   - Acceptance: set the exact version in use (run `pnpm -v`), e.g. `pnpm@12.x.y`; `corepack enable && pnpm install` works on a clean clone.
+  - Result: pinned to `pnpm@9.15.9` (the version in use; lockfile is v9.0). README said "pnpm 12+", also corrected.
 - [ ] **T-004** Test setup (Vitest) with first tests for validators — *QA*
   - Acceptance: `pnpm test` script; tests for `weaponListQuerySchema`, `weaponSlugSchema`, `weaponAttachmentEffectsSchema`.
 - [ ] **T-005** CI workflow (lint, typecheck, test, build) — *QA*
@@ -118,3 +119,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-16 — Roadmap and agent guide created from the repository state (last commit: weapon attachments API route).
 - 2026-12-16 — T-001 done: `.env.example` and README now document the `DB_*` variables the code reads.
 - 2026-12-16 — T-002 done: `drizzle.config.ts` now loads `.env` + `.env.local` before validating env; ESLint migrated from FlatCompat to the native flat config of `eslint-config-next` 16 (lint was crashing); fixed `<a href="/">` → `<Link>` in `page.tsx`. Found T-006 (`packageManager`).
+- 2026-12-16 — T-006 done: `packageManager` pinned to `pnpm@9.15.9`; README requirement corrected. "Next up" list refreshed (it was stale after T-001/T-002).

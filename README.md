@@ -16,7 +16,7 @@ An independent Warzone companion for exploring weapon meta, loadouts, statistics
 ### Requirements
 
 - Node.js 22+
-- pnpm 12+
+- pnpm 9.15.9 (pinned in `packageManager`; enable it with `corepack enable`)
 
 ### Install dependencies
 
