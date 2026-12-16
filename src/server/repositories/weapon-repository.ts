@@ -1,6 +1,6 @@
-import { and, asc, count, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, eq, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/server/db";
-import { weapons } from "@/server/db/schema";
+import { dataSources, weapons } from "@/server/db/schema";
 import type { WeaponListQuery } from "@/server/validators/weapons";
 
 export async function listWeapons(query: WeaponListQuery) {
@@ -40,4 +40,41 @@ export async function listWeapons(query: WeaponListQuery) {
     items,
     total: countResult[0]?.total ?? 0,
   };
+}
+
+export async function getWeaponBySlug(slug: string) {
+  const [weapon] = await db
+    .select({
+      id: weapons.id,
+      name: weapons.name,
+      slug: weapons.slug,
+      category: weapons.category,
+      game: weapons.game,
+      gameVersion: weapons.gameVersion,
+      description: weapons.description,
+      imageUrl: weapons.imageUrl,
+      metadata: weapons.metadata,
+      updatedAt: weapons.updatedAt,
+      source: {
+        name: dataSources.name,
+        slug: dataSources.slug,
+        websiteUrl: dataSources.websiteUrl,
+        attributionText: dataSources.attributionText,
+      },
+    })
+    .from(weapons)
+    .leftJoin(
+      dataSources,
+      eq(dataSources.slug, sql<string>`${weapons.metadata}->>'sourceSlug'`),
+    )
+    .where(
+      and(
+        eq(weapons.slug, slug),
+        eq(weapons.game, "warzone"),
+        eq(weapons.isActive, true),
+      ),
+    )
+    .limit(1);
+
+  return weapon ?? null;
 }

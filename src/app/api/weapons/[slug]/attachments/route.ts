@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getWeaponAttachments } from "@/server/services/get-weapon-attachments";
-import { weaponSlugSchema } from "@/server/validators/attachments";
+import { weaponSlugSchema } from "@/server/validators/weapons";
 
 type RouteContext = {
   params: Promise<{ slug: string }>;

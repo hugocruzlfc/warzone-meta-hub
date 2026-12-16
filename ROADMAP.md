@@ -7,8 +7,8 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-010** `GET /api/weapons/[slug]` (API)
-2. **T-011** `features/weapons`: client API functions, query keys, hooks (Frontend)
+1. **T-011** `features/weapons`: client API functions, query keys, hooks (Frontend)
+2. **T-012** `/weapons` page: list, search, category filter, pagination (Frontend)
 3. **T-003** Extract shared seed boilerplate, reusing `scripts/load-env.mjs` (Data)
 
 > Update this list at the end of every task.
@@ -34,7 +34,7 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-002** Verify Drizzle config env loading — *Data*
   - Problem: `drizzle.config.ts` imports `@/lib/env/server` before `dotenv/config`; check that `pnpm db:generate`, `db:migrate` and `db:studio` actually work and fix ordering/alias if not.
   - Acceptance: all three drizzle commands run against a configured DB; README notes any required setup.
-  - Result: `db:generate` verified (with `.env.local` and `.env`). It failed with `.env.local` before the fix. `db:migrate` / `db:studio` need a real DB and still have to be confirmed locally.
+  - Result: `db:generate` verified (with `.env.local` and `.env`). It failed with `.env.local` before the fix. `db:migrate` was later verified against a local Postgres together with all three seeds; `db:studio` is still unchecked.
 - [ ] **T-003** Extract shared seed boilerplate — *Data*
   - Note: `scripts/load-env.mjs` already exists (added in T-002); seeds should import it instead of calling dotenv themselves.
   - Problem: env check and `postgres(...)` client are duplicated in the three seed scripts.
@@ -50,8 +50,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Phase 2 — Weapons catalog (first full vertical slice)
 
-- [ ] **T-010** `GET /api/weapons/[slug]` — *API*
+- [x] **T-010** `GET /api/weapons/[slug]` — *API*
   - Acceptance: returns weapon with source metadata; `400` invalid slug, `404` not found; follows the error contract in `AGENTS.md`.
+  - Result: response is `{ weapon, source, verification: { verifiedAt, sourceUrls } }`. Attachments stay in `/attachments`. `weaponSlugSchema` moved to `validators/weapons.ts`. Tested end-to-end against a local Postgres (200, 400, 404, 500).
 - [ ] **T-011** `features/weapons`: client API functions, query keys, hooks — *Frontend*
   - Acceptance: typed fetchers for list, detail and attachments; hooks use `makeQueryClient` defaults.
 - [ ] **T-012** `/weapons` page: list, search, category filter, pagination — *Frontend*
@@ -120,3 +121,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-16 — T-001 done: `.env.example` and README now document the `DB_*` variables the code reads.
 - 2026-12-16 — T-002 done: `drizzle.config.ts` now loads `.env` + `.env.local` before validating env; ESLint migrated from FlatCompat to the native flat config of `eslint-config-next` 16 (lint was crashing); fixed `<a href="/">` → `<Link>` in `page.tsx`. Found T-006 (`packageManager`).
 - 2026-12-16 — T-006 done: `packageManager` pinned to `pnpm@9.15.9`; README requirement corrected. "Next up" list refreshed (it was stale after T-001/T-002).
+- 2026-12-16 — T-010 done: `GET /api/weapons/[slug]` (validator, repository `getWeaponBySlug`, service `getWeaponDetail`, route). Also verified `db:migrate` and the three seeds on a local Postgres 16 with SSL.
