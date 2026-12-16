@@ -1,0 +1,114 @@
+# Roadmap — Warzone Meta Hub
+
+Source of truth for what is done and what is next. Agents: see `AGENTS.md` for roles and rules.
+
+**Legend:** `[x]` done · `[ ]` todo · `[~]` in progress · `[!]` blocked
+**Agents:** Planner · Data · Ingestion · API · Frontend · QA
+
+## Next up
+
+1. **T-001** Align env documentation with the real `DB_*` convention (Data)
+2. **T-002** Verify Drizzle config loads env correctly (Data)
+3. **T-010** `GET /api/weapons/[slug]` (API)
+
+> Update this list at the end of every task.
+
+---
+
+## Phase 0 — Foundation (done)
+
+- [x] **T-000a** Scaffold Next.js 16 + Tailwind 4 + shadcn + TanStack Query + Zod + landing page
+- [x] **T-000b** Drizzle schema: weapons, attachments, loadouts, meta snapshots, patches, data sources, sync runs (migrations `0000`–`0002`)
+- [x] **T-000c** Seeds: data sources (`db:seed`), MW4 Warzone Season 1 weapon catalog (`db:seed:weapons`), M4 attachment sample (`db:seed:attachments`)
+- [x] **T-000d** `GET /api/weapons` (search, category, pagination)
+- [x] **T-000e** `GET /api/weapons/[slug]/attachments`
+- [x] **T-000f** Agent skills installed in `.agents/skills` (shadcn, supabase, next cache, web guidance)
+
+---
+
+## Phase 1 — Hardening and housekeeping
+
+- [x] **T-001** Align env documentation with the real `DB_*` convention — *Data*
+  - Problem: `README.md` and `.env.example` describe `DATABASE_URL` / `DATABASE_DIRECT_URL`, but `src/lib/env/server.ts` and the seed scripts require `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+  - Acceptance: `.env.example` and README list the variables the code actually reads; a fresh clone can run the app and seeds following only the README.
+- [ ] **T-002** Verify Drizzle config env loading — *Data*
+  - Problem: `drizzle.config.ts` imports `@/lib/env/server` before `dotenv/config`; check that `pnpm db:generate`, `db:migrate` and `db:studio` actually work and fix ordering/alias if not.
+  - Acceptance: all three drizzle commands run against a configured DB; README notes any required setup.
+- [ ] **T-003** Extract shared seed boilerplate — *Data*
+  - Problem: env check and `postgres(...)` client are duplicated in the three seed scripts.
+  - Acceptance: one `scripts/lib/db.mjs`; seeds behave identically and remain idempotent.
+- [ ] **T-004** Test setup (Vitest) with first tests for validators — *QA*
+  - Acceptance: `pnpm test` script; tests for `weaponListQuerySchema`, `weaponSlugSchema`, `weaponAttachmentEffectsSchema`.
+- [ ] **T-005** CI workflow (lint, typecheck, test, build) — *QA*
+  - Acceptance: GitHub Actions run on push and PR; build works without DB credentials or documents what it needs.
+
+## Phase 2 — Weapons catalog (first full vertical slice)
+
+- [ ] **T-010** `GET /api/weapons/[slug]` — *API*
+  - Acceptance: returns weapon with source metadata; `400` invalid slug, `404` not found; follows the error contract in `AGENTS.md`.
+- [ ] **T-011** `features/weapons`: client API functions, query keys, hooks — *Frontend*
+  - Acceptance: typed fetchers for list, detail and attachments; hooks use `makeQueryClient` defaults.
+- [ ] **T-012** `/weapons` page: list, search, category filter, pagination — *Frontend*
+  - Acceptance: filters reflected in URL search params; loading, empty and error states; keyboard accessible.
+- [ ] **T-013** `/weapons/[slug]` page: details and attachments grouped by slot — *Frontend*
+  - Acceptance: shows source attribution; "no verified effects" shown for empty `effects` (never as zero).
+- [ ] **T-014** Landing page: real navigation and accurate status per area — *Frontend*
+  - Acceptance: cards link to live sections; "Coming soon" only where truly pending.
+
+## Phase 3 — Data ingestion and stats
+
+- [ ] **T-020** Spike: choose stat/meta data sources and check terms of use — *Planner + Ingestion*
+  - Acceptance: short decision note (source, access method, terms URL, update frequency, risks) added to `src/server/README.md`.
+- [ ] **T-021** Provider adapter interface + Zod payload schemas (`src/server/providers`) — *Ingestion*
+  - Acceptance: one adapter behind the interface; payloads validated and normalized to domain types.
+- [ ] **T-022** Ingest `weapon_stat_snapshots` from the chosen source — *Ingestion*
+  - Acceptance: append-only; records source, `observedAt`, `gameVersion`; idempotent per run.
+- [ ] **T-023** Expand attachment catalog beyond the M4 sample — *Data*
+  - Acceptance: coverage for all seeded weapons or a documented list of gaps; unverified effects stay empty.
+- [ ] **T-024** Sync job with `sync_runs` logging + Vercel cron route — *Ingestion*
+  - Acceptance: run status, counts and errors persisted; route protected by a secret; cron configured.
+- [ ] **T-025** Server cache policy (`src/server/cache`) — *Ingestion*
+  - Acceptance: documented revalidation strategy aligned with Next cache components guidance.
+
+## Phase 4 — Meta rankings
+
+- [ ] **T-030** Ingest `meta_snapshots` + entries — *Ingestion*
+- [ ] **T-031** `GET /api/meta` (latest snapshot; filters by mode/region/version) — *API*
+- [ ] **T-032** `features/meta` + `/meta` page with rankings and "last updated / source" — *Frontend*
+
+## Phase 5 — Loadouts
+
+- [ ] **T-040** Seed curated loadouts with attributed sources — *Data*
+- [ ] **T-041** `GET /api/loadouts` and `GET /api/weapons/[slug]/loadouts` — *API*
+- [ ] **T-042** `features/loadouts` + list/detail UI — *Frontend*
+
+## Phase 6 — Patches and balance history
+
+- [ ] **T-050** Ingest or curate patches and weapon balance changes — *Ingestion / Data*
+- [ ] **T-051** `GET /api/patches` and per-weapon balance history — *API*
+- [ ] **T-052** `features/patches` + timeline UI — *Frontend*
+
+## Phase 7 — Comparison and favorites
+
+- [ ] **T-060** Weapon comparison endpoint and UI — *API + Frontend*
+- [ ] **T-061** Favorites in browser storage (no auth, no DB) — *Frontend*
+
+## Phase 8 — Launch polish
+
+- [ ] **T-070** SEO: per-page metadata, Open Graph, sitemap, robots — *Frontend*
+- [ ] **T-071** Accessibility and performance pass (a11y audit, Lighthouse, cache components) — *QA + Frontend*
+- [ ] **T-072** Production deploy on Vercel: env vars, migrations flow, cron — *Planner + Data*
+- [ ] **T-073** Final review of disclaimers and data attribution — *QA*
+
+---
+
+## Backlog (unscheduled ideas)
+
+- Authentication and synced favorites (deferred by product decision)
+- Spanish translation (i18n)
+- Weapon time-to-kill calculator
+
+## Log
+
+- 2026-12-16 — Roadmap and agent guide created from the repository state (last commit: weapon attachments API route).
+- 2026-12-16 — T-001 done: `.env.example` and README now document the `DB_*` variables the code reads.
