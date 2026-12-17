@@ -17,7 +17,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "node scripts/seed.mjs",
     "db:seed:weapons": "node scripts/seed-weapons.mjs",
-    "db:seed:attachments": "node scripts/seed-attachments.mjs"
+    "db:seed:attachments": "node scripts/seed-attachments.mjs",
+    "prepare": "husky"
   },
   "dependencies": {
     "@t3-oss/env-nextjs": "^0.13.11",
@@ -34,6 +35,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/eslintrc": "^3.2.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.0.0",
@@ -43,7 +45,20 @@
     "drizzle-kit": "^0.30.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0"
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{md,html,json}": "prettier --write"
   }
 }
