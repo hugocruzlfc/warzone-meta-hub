@@ -7,9 +7,11 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-014** Landing page: real navigation and accurate status per area (Frontend) — can now link to `/weapons`
-2. **T-003** Extract shared seed boilerplate, reusing `scripts/load-env.mjs` (Data)
-3. **T-004** Test setup (Vitest) with first tests for validators (QA)
+1. **T-021** Patch notes adapter for callofduty.com + Zod payload schemas (Ingestion)
+2. **T-022** Ingest `patches` and `weapon_balance_changes` with nerf/buff derived from the numbers (Ingestion)
+3. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
+4. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
+5. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
 
 > Update this list at the end of every task.
 
@@ -67,22 +69,24 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Phase 3 — Data ingestion and stats
 
-- [ ] **T-020** Spike: choose stat/meta data sources and check terms of use — _Planner + Ingestion_
+- [x] **T-020** Spike: choose stat/meta data sources and check terms of use — _Planner + Ingestion_
   - Acceptance: short decision note (source, access method, terms URL, update frequency, risks) added to `src/server/README.md`.
-- [ ] **T-021** Provider adapter interface + Zod payload schemas (`src/server/providers`) — _Ingestion_
-  - Acceptance: one adapter behind the interface; payloads validated and normalized to domain types.
-- [ ] **T-022** Ingest `weapon_stat_snapshots` from the chosen source — _Ingestion_
-  - Acceptance: append-only; records source, `observedAt`, `gameVersion`; idempotent per run.
-- [ ] **T-023** Expand attachment catalog beyond the M4 sample — _Data_
+  - Result: decision note in `src/server/README.md`. Official patch notes are the primary source (structured tables with before/after values). ggranked (terms disallow automation) and TrueGameData (disallows automated access) are link-out only. Meta "best options" are editorial. Scope reduced to nerfs/buffs and best options; daily cron.
+- [ ] **T-021** Patch notes adapter (callofduty.com) + Zod payload schemas (`src/server/providers`) — _Ingestion_
+  - Acceptance: provider interface with one adapter; lists Warzone patches from the index, parses per-weapon adjustments (stat, before, after, percent) from a patch page; check `robots.txt`; identifiable `User-Agent`; payloads validated and normalized to domain types; tested against saved HTML fixtures.
+- [ ] **T-022** Ingest `patches` and `weapon_balance_changes` — _Ingestion_
+  - Acceptance: idempotent per patch slug and weapon; `changeType` is `buff`, `nerf` or `mixed` derived from the numbers (never guessed); `beforeValue`/`afterValue` kept; unknown weapons are reported, not created; source link stored. Replaces the former stat-snapshot ingestion (deferred to Backlog).
+- [ ] **T-023** Expand attachment catalog beyond the M4 sample — _Data_ (low priority, not needed for the simple scope)
   - Acceptance: coverage for all seeded weapons or a documented list of gaps; unverified effects stay empty.
 - [ ] **T-024** Sync job with `sync_runs` logging + Vercel cron route — _Ingestion_
-  - Acceptance: run status, counts and errors persisted; route protected by a secret; cron configured.
+  - Acceptance: run status, counts and errors persisted; route protected by a secret; cron configured once per day in `vercel.json` (Hobby limit); the route holds all logic so the trigger can move to Vercel Schedules later.
 - [ ] **T-025** Server cache policy (`src/server/cache`) — _Ingestion_
   - Acceptance: documented revalidation strategy aligned with Next cache components guidance.
 
 ## Phase 4 — Meta rankings
 
-- [ ] **T-030** Ingest `meta_snapshots` + entries — _Ingestion_
+- [ ] **T-030** Editorial best-options list: versioned data file loaded into `meta_snapshots` + entries by the daily job — _Data_
+  - Acceptance: source is `warzone-meta-editorial`; small curated set per mode; shows last updated; never presented as Activision-verified.
 - [ ] **T-031** `GET /api/meta` (latest snapshot; filters by mode/region/version) — _API_
 - [ ] **T-032** `features/meta` + `/meta` page with rankings and "last updated / source" — _Frontend_
 
@@ -117,6 +121,8 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - Authentication and synced favorites (deferred by product decision)
 - Spanish translation (i18n)
 - Weapon time-to-kill calculator
+- Weapon stat snapshots (`weapon_stat_snapshots`): deferred until a source with permission or an API exists (TrueGameData disallows automated access)
+- Ask ggranked / TrueGameData for permission or an API
 
 ## Log
 
@@ -128,3 +134,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-16 — T-011 done: client layer for weapons (Zod response schemas, `apiGet` client, query keys, `useWeapons` / `useWeapon` / `useWeaponAttachments`).
 - 2026-12-17 — T-012 done: `/weapons` page with URL-driven search, category filter and pagination, plus loading/empty/error states.
 - 2026-12-17 — T-013 done: weapon detail page with attachments grouped by slot, source attribution and honest empty states.
+- 2026-12-17 — T-020 done: data source decision note. Scope narrowed to nerfs/buffs and best options; official patch notes are the primary source; daily cron.
