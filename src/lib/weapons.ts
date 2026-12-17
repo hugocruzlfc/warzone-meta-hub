@@ -26,3 +26,40 @@ export const weaponCategoryLabels: Record<WeaponCategory, string> = {
   launcher: "Launchers",
   melee: "Melee",
 };
+
+// Display order for attachment slots. Slots not listed here (the DB enum can
+// grow) are shown after these, alphabetically.
+const attachmentSlotOrder = [
+  "muzzle",
+  "barrel",
+  "optic",
+  "underbarrel",
+  "magazine",
+  "rear_grip",
+  "stock",
+  "laser",
+  "ammunition",
+];
+
+/** "rear_grip" -> "Rear Grip". */
+export function formatSnakeCase(value: string) {
+  return value
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export function compareAttachmentSlots(a: string, b: string) {
+  const indexA = attachmentSlotOrder.indexOf(a);
+  const indexB = attachmentSlotOrder.indexOf(b);
+
+  if (indexA !== -1 || indexB !== -1) {
+    return (
+      (indexA === -1 ? Infinity : indexA) - (indexB === -1 ? Infinity : indexB)
+    );
+  }
+
+  return a.localeCompare(b);
+}
