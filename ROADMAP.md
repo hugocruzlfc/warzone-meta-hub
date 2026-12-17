@@ -7,8 +7,8 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-012** `/weapons` page: list, search, category filter, pagination (Frontend)
-2. **T-013** `/weapons/[slug]` page: details and attachments grouped by slot (Frontend)
+1. **T-013** `/weapons/[slug]` page: details and attachments grouped by slot (Frontend)
+2. **T-014** Landing page: real navigation and accurate status per area (Frontend) — can now link to `/weapons`
 3. **T-003** Extract shared seed boilerplate, reusing `scripts/load-env.mjs` (Data)
 
 > Update this list at the end of every task.
@@ -56,8 +56,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-011** `features/weapons`: client API functions, query keys, hooks — *Frontend*
   - Acceptance: typed fetchers for list, detail and attachments; hooks use `makeQueryClient` defaults.
   - Result: `src/lib/api/client.ts` (`apiGet`, `ApiError`, `shouldRetryQuery`), `src/features/weapons/{schemas,api,queries,hooks}.ts`. Weapon categories moved to `src/lib/weapons.ts` (DB enum imports them; no migration). Global query retry now skips 4xx. Verified against a real API + seeded local DB (15 checks).
-- [ ] **T-012** `/weapons` page: list, search, category filter, pagination — *Frontend*
+- [x] **T-012** `/weapons` page: list, search, category filter, pagination — *Frontend*
   - Acceptance: filters reflected in URL search params; loading, empty and error states; keyboard accessible.
+  - Result: `src/app/weapons/page.tsx` (Suspense around the client explorer, required by `cacheComponents`), `src/features/weapons/components/{weapons-explorer,weapon-card}.tsx`, `src/features/weapons/search-params.ts` (URL parse/build, `q`, `category`, `page`). Search is debounced (300 ms) and resets the page; category and pagination use `router.push`. Cards link to `/weapons/[slug]` (page pending in T-013). Verified: lint, typecheck, build (with dummy `DB_*`). Not verified: behavior in a browser against a seeded DB.
 - [ ] **T-013** `/weapons/[slug]` page: details and attachments grouped by slot — *Frontend*
   - Acceptance: shows source attribution; "no verified effects" shown for empty `effects` (never as zero).
 - [ ] **T-014** Landing page: real navigation and accurate status per area — *Frontend*
@@ -124,3 +125,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-16 — T-006 done: `packageManager` pinned to `pnpm@9.15.9`; README requirement corrected. "Next up" list refreshed (it was stale after T-001/T-002).
 - 2026-12-16 — T-010 done: `GET /api/weapons/[slug]` (validator, repository `getWeaponBySlug`, service `getWeaponDetail`, route). Also verified `db:migrate` and the three seeds on a local Postgres 16 with SSL.
 - 2026-12-16 — T-011 done: client layer for weapons (Zod response schemas, `apiGet` client, query keys, `useWeapons` / `useWeapon` / `useWeaponAttachments`).
+- 2026-12-17 — T-012 done: `/weapons` page with URL-driven search, category filter and pagination, plus loading/empty/error states.
