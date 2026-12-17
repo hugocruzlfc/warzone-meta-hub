@@ -37,14 +37,14 @@ One task per session unless the user asks otherwise. Do not start tasks that are
 
 Agents are **roles**, not separate processes: one assistant can play several roles in sequence, but should stay inside the role's scope for a given task.
 
-| Agent | Owns (paths) | Responsibility | Skills to read first |
-| --- | --- | --- | --- |
-| **Planner** | `ROADMAP.md`, `AGENTS.md` | Pick/split tasks, keep roadmap accurate, flag blockers and scope creep | — |
-| **Data** | `src/server/db/**`, `scripts/**`, `drizzle.config.ts` | Schema, migrations, seeds, data integrity and provenance | `supabase`, `supabase-postgres-best-practices` |
-| **Ingestion** | `src/server/providers/**`, `src/server/jobs/**`, `src/server/cache/**` | Provider adapters, payload validation/normalization, sync jobs, caching policy | `supabase-postgres-best-practices`, `next-cache-components-adoption` |
-| **API** | `src/app/api/**`, `src/server/{repositories,services,validators}/**` | Route handlers, queries, use cases, Zod validation, error contract | `supabase-postgres-best-practices` |
-| **Frontend** | `src/app/**` (pages/layouts), `src/features/**`, `src/components/**`, `src/lib/**` | Pages, feature modules, query hooks, UI, accessibility | `shadcn`, `modern-web-guidance`, `next-cache-components-*` |
-| **QA/Review** | tests, CI config, any diff | Run checks, review against the rules in this file, add tests | — |
+| Agent         | Owns (paths)                                                                       | Responsibility                                                                 | Skills to read first                                                 |
+| ------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| **Planner**   | `ROADMAP.md`, `AGENTS.md`                                                          | Pick/split tasks, keep roadmap accurate, flag blockers and scope creep         | —                                                                    |
+| **Data**      | `src/server/db/**`, `scripts/**`, `drizzle.config.ts`                              | Schema, migrations, seeds, data integrity and provenance                       | `supabase`, `supabase-postgres-best-practices`                       |
+| **Ingestion** | `src/server/providers/**`, `src/server/jobs/**`, `src/server/cache/**`             | Provider adapters, payload validation/normalization, sync jobs, caching policy | `supabase-postgres-best-practices`, `next-cache-components-adoption` |
+| **API**       | `src/app/api/**`, `src/server/{repositories,services,validators}/**`               | Route handlers, queries, use cases, Zod validation, error contract             | `supabase-postgres-best-practices`                                   |
+| **Frontend**  | `src/app/**` (pages/layouts), `src/features/**`, `src/components/**`, `src/lib/**` | Pages, feature modules, query hooks, UI, accessibility                         | `shadcn`, `modern-web-guidance`, `next-cache-components-*`           |
+| **QA/Review** | tests, CI config, any diff                                                         | Run checks, review against the rules in this file, add tests                   | —                                                                    |
 
 **Routing rule:** a task touching several layers is split by the Planner into one subtask per agent, in this order: Data → Ingestion → API → Frontend → QA. An agent must not edit another agent's paths; if it needs a change there, it records a note in the task and hands off.
 
@@ -97,6 +97,7 @@ src/server/providers ──▶ validated + normalized ──▶ repositories   (
 ```bash
 pnpm lint
 pnpm typecheck
+pnpm test
 pnpm build      # for changes touching routes, pages, config or schema
 ```
 

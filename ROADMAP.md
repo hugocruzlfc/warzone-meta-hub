@@ -7,11 +7,10 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-021** Patch notes adapter for callofduty.com + Zod payload schemas (Ingestion)
-2. **T-022** Ingest `patches` and `weapon_balance_changes` with nerf/buff derived from the numbers (Ingestion)
-3. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
-4. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
-5. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
+1. **T-022** Ingest `patches` and `weapon_balance_changes` with nerf/buff derived from the numbers (Ingestion)
+2. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
+3. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
+4. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
 
 > Update this list at the end of every task.
 
@@ -46,6 +45,7 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
   - Acceptance: set the exact version in use (run `pnpm -v`), e.g. `pnpm@12.x.y`; `corepack enable && pnpm install` works on a clean clone.
   - Result: pinned to `pnpm@9.15.9` (the version in use; lockfile is v9.0). README said "pnpm 12+", also corrected.
 - [ ] **T-004** Test setup (Vitest) with first tests for validators — _QA_
+  - Progress: runner, `vitest.config.mts` and `pnpm test` were added in T-021; validator tests are still pending.
   - Acceptance: `pnpm test` script; tests for `weaponListQuerySchema`, `weaponSlugSchema`, `weaponAttachmentEffectsSchema`.
 - [ ] **T-005** CI workflow (lint, typecheck, test, build) — _QA_
   - Acceptance: GitHub Actions run on push and PR; build works without DB credentials or documents what it needs.
@@ -72,8 +72,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-020** Spike: choose stat/meta data sources and check terms of use — _Planner + Ingestion_
   - Acceptance: short decision note (source, access method, terms URL, update frequency, risks) added to `src/server/README.md`.
   - Result: decision note in `src/server/README.md`. Official patch notes are the primary source (structured tables with before/after values). ggranked (terms disallow automation) and TrueGameData (disallows automated access) are link-out only. Meta "best options" are editorial. Scope reduced to nerfs/buffs and best options; daily cron.
-- [ ] **T-021** Patch notes adapter (callofduty.com) + Zod payload schemas (`src/server/providers`) — _Ingestion_
+- [x] **T-021** Patch notes adapter (callofduty.com) + Zod payload schemas (`src/server/providers`) — _Ingestion_
   - Acceptance: provider interface with one adapter; lists Warzone patches from the index, parses per-weapon adjustments (stat, before, after, percent) from a patch page; check `robots.txt`; identifiable `User-Agent`; payloads validated and normalized to domain types; tested against saved HTML fixtures.
+  - Result: provider-neutral types and `PatchNotesProvider` in `src/server/providers/patch-notes.ts`; adapter in `src/server/providers/activision-patch-notes/` (`parse-index`, `parse-patch`, `robots`, `text`, `index`). Parses heading text in document order (not CSS classes), tolerates layout tables and spacer cells, and reports anything it does not understand as `warnings` instead of guessing. `direction` is only the numeric direction; whether up is a buff or a nerf is decided per stat in T-022. The provider reads `robots.txt` once per run (fails closed), sends `WarzoneMetaHubBot/0.1`, and only fetches `www.callofduty.com/patchnotes*`. Added `vitest` + `cheerio`, `pnpm test` (25 tests). **Not verified against the live site**: fixtures are synthetic (see `__fixtures__/README.md`). Check a real page with `PATCH_NOTES_HTML=/path/page.html pnpm test real-page`.
 - [ ] **T-022** Ingest `patches` and `weapon_balance_changes` — _Ingestion_
   - Acceptance: idempotent per patch slug and weapon; `changeType` is `buff`, `nerf` or `mixed` derived from the numbers (never guessed); `beforeValue`/`afterValue` kept; unknown weapons are reported, not created; source link stored. Replaces the former stat-snapshot ingestion (deferred to Backlog).
 - [ ] **T-023** Expand attachment catalog beyond the M4 sample — _Data_ (low priority, not needed for the simple scope)
@@ -135,3 +136,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-17 — T-012 done: `/weapons` page with URL-driven search, category filter and pagination, plus loading/empty/error states.
 - 2026-12-17 — T-013 done: weapon detail page with attachments grouped by slot, source attribution and honest empty states.
 - 2026-12-17 — T-020 done: data source decision note. Scope narrowed to nerfs/buffs and best options; official patch notes are the primary source; daily cron.
+- 2026-12-17 — T-021 done: patch notes provider (index + patch parser, robots check, Zod-validated output) with 25 unit tests on synthetic fixtures.
