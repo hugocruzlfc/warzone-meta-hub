@@ -35,6 +35,7 @@ Copy `.env.example` to `.env.local` and fill in the Supabase PostgreSQL connecti
 | `DB_NAME`     | Database name (usually `postgres`)                                                         |
 | `DB_USER`     | Database user (with the pooler it includes the project ref, e.g. `postgres.<project-ref>`) |
 | `DB_PASSWORD` | Database password                                                                          |
+| `CRON_SECRET` | Optional locally. Protects `/api/cron/*`; at least 16 characters (`openssl rand -hex 32`)  |
 
 The app derives its connection string from these variables, and the seed scripts and Drizzle Kit use the same ones. SSL is always required. To run migrations over a Direct or Session pooler connection, temporarily set `DB_HOST` and `DB_PORT` to those values.
 

@@ -35,10 +35,23 @@ export function createActivisionPatchNotesProvider(
   let robotsRules: ReturnType<typeof parseRobotsTxt> | null = null;
 
   async function request(url: string, accept: string) {
-    return fetchImpl(url, {
-      headers: { "User-Agent": userAgent, Accept: accept },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    try {
+      return await fetchImpl(url, {
+        headers: { "User-Agent": userAgent, Accept: accept },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (error) {
+      const cause =
+        error instanceof Error && error.cause instanceof Error
+          ? error.cause.message
+          : error instanceof Error
+            ? error.message
+            : String(error);
+
+      throw new Error(
+        `Network error requesting ${new URL(url).pathname}: ${cause}`,
+      );
+    }
   }
 
   async function loadRobots() {

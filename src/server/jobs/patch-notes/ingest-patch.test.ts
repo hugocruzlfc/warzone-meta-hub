@@ -2,12 +2,8 @@ import { parsePatch } from "@/server/providers/activision-patch-notes/parse-patc
 import type { ParsedPatch } from "@/server/providers/patch-notes";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { fakePatchRepository as fakeRepository } from "./fake-repository";
 import { ingestPatch } from "./ingest-patch";
-import type {
-  BalanceChangeRow,
-  PatchIngestionRepository,
-  PatchRow,
-} from "./types";
 
 const url =
   "https://www.callofduty.com/patchnotes/2026/12/call-of-duty-mw4-warzone-season-1-reloaded-patch-notes";
@@ -21,32 +17,6 @@ const patch = parsePatch(
   ),
   url,
 );
-
-// In-memory repository with the same replace-per-patch behavior as the real one.
-function fakeRepository(knownSlugs: string[]) {
-  const patches = new Map<string, { id: string; row: PatchRow }>();
-  const changes = new Map<string, BalanceChangeRow[]>();
-  const repository: PatchIngestionRepository = {
-    async findWeaponIdsBySlug(_game, slugs) {
-      return new Map(
-        slugs
-          .filter((slug) => knownSlugs.includes(slug))
-          .map((slug) => [slug, `id-${slug}`]),
-      );
-    },
-    async savePatchWithChanges(row, rows) {
-      const existing = patches.get(row.slug);
-      const id = existing?.id ?? `patch-${patches.size + 1}`;
-
-      patches.set(row.slug, { id, row });
-      changes.set(id, rows);
-
-      return { patchId: id, created: !existing };
-    },
-  };
-
-  return { repository, patches, changes };
-}
 
 describe("ingestPatch", () => {
   const known = ["axion", "cronen-osprey", "vel-46"];

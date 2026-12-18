@@ -79,4 +79,17 @@ describe("createActivisionPatchNotesProvider", () => {
     ).rejects.toThrow(/outside the patch notes/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("explains network failures with the path that failed", async () => {
+    const failing = vi.fn(async () => {
+      throw new TypeError("fetch failed", {
+        cause: new Error("getaddrinfo ENOTFOUND"),
+      });
+    });
+    const provider = createActivisionPatchNotesProvider({ fetch: failing });
+
+    await expect(provider.listPatches()).rejects.toThrow(
+      "Network error requesting /robots.txt: getaddrinfo ENOTFOUND",
+    );
+  });
 });

@@ -7,9 +7,8 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
-2. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
-3. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
+1. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
+2. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
 
 > Update this list at the end of every task.
 
@@ -79,8 +78,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
   - Result: `src/server/jobs/patch-notes/` (`stat-polarity`, `build-balance-changes`, `ingest-patch`, `types`) and `createPatchIngestionRepository(db)` in `src/server/repositories/patch-repository.ts`. `buff`/`nerf` only when every changed stat has a known polarity; `mixed` when both are certain; otherwise `adjusted`. No migration: before/after snapshots live in the existing jsonb columns (shape documented in `src/server/db/README.md`). Verified on a local Postgres 16 with the project migrations (idempotent re-run, unknown weapons not created) plus 29 unit tests. T-024 wires `createPatchIngestionRepository(db)` to the provider. Text-only adjustments are not copied; they are counted as `adjusted` and link to the source.
 - [ ] **T-023** Expand attachment catalog beyond the M4 sample — _Data_ (low priority, not needed for the simple scope)
   - Acceptance: coverage for all seeded weapons or a documented list of gaps; unverified effects stay empty.
-- [ ] **T-024** Sync job with `sync_runs` logging + Vercel cron route — _Ingestion_
+- [x] **T-024** Sync job with `sync_runs` logging + Vercel cron route — _Ingestion_
   - Acceptance: run status, counts and errors persisted; route protected by a secret; cron configured once per day in `vercel.json` (Hobby limit); the route holds all logic so the trigger can move to Vercel Schedules later.
+  - Result: `src/server/jobs/sync-patch-notes.ts` (list → fetch → `ingestPatch`, per-patch error isolation, robots refusal aborts the run), `sync-runs.ts` + `createSyncRunRepository(db)`, `authorize-cron.ts` (constant-time Bearer check), route `src/app/api/cron/sync-patch-notes/route.ts` (`maxDuration = 60`, 401/503/500 contract), `vercel.json` (`0 6 * * *`), optional `CRON_SECRET` env. Run status: `succeeded`, `partially_succeeded` (some patches failed) or `failed` (nothing saved; also when the index is empty or a patch has no date). One active run at a time; runs stuck `running` over 15 min are closed as failed. Verified end to end on a local Postgres 16 with SSL: production build, route called with no/wrong/right secret, `sync_runs` persisted, already-running guard and stale-run cleanup; plus 12 unit tests. **Not verified**: a real fetch of callofduty.com (blocked from the sandbox) and the Vercel cron invocation itself (needs deploy, T-072).
 - [ ] **T-025** Server cache policy (`src/server/cache`) — _Ingestion_
   - Acceptance: documented revalidation strategy aligned with Next cache components guidance.
 
@@ -138,3 +138,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-17 — T-020 done: data source decision note. Scope narrowed to nerfs/buffs and best options; official patch notes are the primary source; daily cron.
 - 2026-12-17 — T-021 done: patch notes provider (index + patch parser, robots check, Zod-validated output) with 25 unit tests on synthetic fixtures.
 - 2026-12-17 — T-022 done: patch and balance change ingestion (buff/nerf from numbers, idempotent per patch, unknown weapons reported).
+- 2026-12-18 — T-024 done: daily sync job with `sync_runs` logging and a Bearer-protected Vercel cron route.
