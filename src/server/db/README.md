@@ -62,7 +62,6 @@ pnpm db:migrate
 
 Do not edit or reapply the already-applied initial migration. Review generated SQL before applying it to a shared or production database.
 
-
 Seed the initial M4 attachment compatibility sample from CODMunity's community-reported Warzone loadout:
 
 ```bash
@@ -70,3 +69,17 @@ pnpm db:seed:attachments
 ```
 
 Run `pnpm db:seed` and `pnpm db:seed:weapons` first. The initial attachment seed adds five standard M4 attachments and their compatibility records. It stores empty `effects` objects until numeric effects are separately validated; empty effects do not mean zero impact. The Apex attachment is excluded because it is not a standard attachment slot in the current schema.
+
+## Balance changes (`patches`, `weapon_balance_changes`)
+
+Written by the patch notes ingestion (`src/server/jobs/patch-notes`), never by seeds.
+
+- `patches.slug` is the last segment of the official patch URL. Re-ingesting a patch updates it in place.
+- `weapon_balance_changes` rows are **replaced per patch** in one transaction, so the same patch always produces the same rows (no unique constraint needed).
+- Weapons are matched by `slugify(name)` inside the game. Unknown weapons are reported in the run result and **never created**.
+- `change_type` is one of:
+  - `buff` / `nerf`: every changed stat was understood (see `stat-polarity.ts`) and all point the same way.
+  - `mixed`: at least one certain buff and one certain nerf.
+  - `adjusted`: something changed that cannot be classified from numbers (unknown stat, or text-only adjustments). Never guessed.
+- `before_value` / `after_value` hold `{ releaseDate: "YYYY-MM-DD" | null, stats: [{ group, stat, raw, value, unit, effect? }] }`. Only changed stats are stored; `effect` (`buff` | `nerf` | `unknown`) is on the `after` side.
+- `description` is generated from the numbers (`Min Damage 26 → 28`). Free-text lines from the patch notes are not copied; `sourceUrl` links to the original.

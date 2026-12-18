@@ -7,10 +7,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 
 ## Next up
 
-1. **T-022** Ingest `patches` and `weapon_balance_changes` with nerf/buff derived from the numbers (Ingestion)
-2. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
-3. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
-4. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
+1. **T-024** Daily sync job with `sync_runs` logging + Vercel cron route (Ingestion)
+2. **T-051 / T-052** `/changes` page: latest nerfs and buffs, per-weapon history (API + Frontend)
+3. **T-030** Editorial "best options" list loaded into `meta_snapshots` (Data)
 
 > Update this list at the end of every task.
 
@@ -75,8 +74,9 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - [x] **T-021** Patch notes adapter (callofduty.com) + Zod payload schemas (`src/server/providers`) — _Ingestion_
   - Acceptance: provider interface with one adapter; lists Warzone patches from the index, parses per-weapon adjustments (stat, before, after, percent) from a patch page; check `robots.txt`; identifiable `User-Agent`; payloads validated and normalized to domain types; tested against saved HTML fixtures.
   - Result: provider-neutral types and `PatchNotesProvider` in `src/server/providers/patch-notes.ts`; adapter in `src/server/providers/activision-patch-notes/` (`parse-index`, `parse-patch`, `robots`, `text`, `index`). Parses heading text in document order (not CSS classes), tolerates layout tables and spacer cells, and reports anything it does not understand as `warnings` instead of guessing. `direction` is only the numeric direction; whether up is a buff or a nerf is decided per stat in T-022. The provider reads `robots.txt` once per run (fails closed), sends `WarzoneMetaHubBot/0.1`, and only fetches `www.callofduty.com/patchnotes*`. Added `vitest` + `cheerio`, `pnpm test` (25 tests). **Not verified against the live site**: fixtures are synthetic (see `__fixtures__/README.md`). Check a real page with `PATCH_NOTES_HTML=/path/page.html pnpm test real-page`.
-- [ ] **T-022** Ingest `patches` and `weapon_balance_changes` — _Ingestion_
+- [x] **T-022** Ingest `patches` and `weapon_balance_changes` — _Ingestion_
   - Acceptance: idempotent per patch slug and weapon; `changeType` is `buff`, `nerf` or `mixed` derived from the numbers (never guessed); `beforeValue`/`afterValue` kept; unknown weapons are reported, not created; source link stored. Replaces the former stat-snapshot ingestion (deferred to Backlog).
+  - Result: `src/server/jobs/patch-notes/` (`stat-polarity`, `build-balance-changes`, `ingest-patch`, `types`) and `createPatchIngestionRepository(db)` in `src/server/repositories/patch-repository.ts`. `buff`/`nerf` only when every changed stat has a known polarity; `mixed` when both are certain; otherwise `adjusted`. No migration: before/after snapshots live in the existing jsonb columns (shape documented in `src/server/db/README.md`). Verified on a local Postgres 16 with the project migrations (idempotent re-run, unknown weapons not created) plus 29 unit tests. T-024 wires `createPatchIngestionRepository(db)` to the provider. Text-only adjustments are not copied; they are counted as `adjusted` and link to the source.
 - [ ] **T-023** Expand attachment catalog beyond the M4 sample — _Data_ (low priority, not needed for the simple scope)
   - Acceptance: coverage for all seeded weapons or a documented list of gaps; unverified effects stay empty.
 - [ ] **T-024** Sync job with `sync_runs` logging + Vercel cron route — _Ingestion_
@@ -137,3 +137,4 @@ Source of truth for what is done and what is next. Agents: see `AGENTS.md` for r
 - 2026-12-17 — T-013 done: weapon detail page with attachments grouped by slot, source attribution and honest empty states.
 - 2026-12-17 — T-020 done: data source decision note. Scope narrowed to nerfs/buffs and best options; official patch notes are the primary source; daily cron.
 - 2026-12-17 — T-021 done: patch notes provider (index + patch parser, robots check, Zod-validated output) with 25 unit tests on synthetic fixtures.
+- 2026-12-17 — T-022 done: patch and balance change ingestion (buff/nerf from numbers, idempotent per patch, unknown weapons reported).
