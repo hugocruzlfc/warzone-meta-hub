@@ -29,3 +29,18 @@ Product scope: show **balance changes (nerfs and buffs)** and **best options**, 
 - Vercel Cron on the Hobby plan runs at most **once per day** with ±59 min precision, which matches the need. Hobby is for non-commercial use; moving to Pro is required if the site is monetized.
 - Vercel is moving Cron Jobs to "Schedules" (beta). Keep the cron entry in `vercel.json` and the work in one protected route handler, so the trigger can be swapped without touching the sync code.
 - The route must require a secret and write a `sync_runs` row for every execution.
+
+### Daily sync (T-024)
+
+- Route: `GET /api/cron/sync-patch-notes` (configured in `vercel.json`, `0 6 * * *`, once a day). It only authenticates and wires dependencies; the logic is in `src/server/jobs/sync-patch-notes.ts`.
+- Auth: `Authorization: Bearer $CRON_SECRET`. Without `CRON_SECRET` configured the route answers `503`; with a wrong or missing header, `401`. Vercel sends the header automatically when `CRON_SECRET` is defined as a project environment variable (redeploy after changing it).
+- Each run writes a `sync_runs` row (`running` → `succeeded` | `partially_succeeded` | `failed`) with counts, errors and per-patch details in `metadata`. A failed run answers `500` so it shows as failed in the Vercel cron logs.
+- Only one run at a time: a second call while one is active returns `already_running`. Runs stuck in `running` for more than 15 minutes are closed as failed.
+- Each run refreshes the 3 newest Warzone patches, one second apart. Re-running is idempotent.
+- Run it by hand (local or deployed):
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/sync-patch-notes
+```
+
+- Inspect the latest runs: `select status, records_read, records_created, records_updated, error_message, started_at from sync_runs order by started_at desc limit 5;`

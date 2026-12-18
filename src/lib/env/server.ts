@@ -8,6 +8,9 @@ export const env = createEnv({
     DB_HOST: z.string().min(1),
     DB_PORT: z.string().min(1),
     DB_NAME: z.string().min(1),
+    // Protects /api/cron/*. Optional so the app builds without it; the cron
+    // route refuses to run when it is missing. Vercel sends it as a Bearer token.
+    CRON_SECRET: z.string().min(16).optional(),
   },
   // If you're using Next.js < 13.4.4, you'll need to specify the runtimeEnv manually
   // runtimeEnv: {
